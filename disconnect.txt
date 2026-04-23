@@ -1,0 +1,133 @@
+-- Modern Disconnect Button Script
+-- Works on Mobile & PC
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "DisconnectGui"
+screenGui.Parent = game:GetService("CoreGui")
+screenGui.ResetOnSpawn = false
+
+-- Create main button frame
+local button = Instance.new("ImageButton")
+button.Name = "DisconnectButton"
+button.Size = UDim2.new(0, 200, 0, 60)
+button.Position = UDim2.new(0.5, -100, 0.85, 0)
+button.BackgroundColor3 = Color3.fromRGB(255, 75, 75)
+button.BackgroundTransparency = 0.15
+button.BorderSizePixel = 0
+button.AutoButtonColor = true
+button.Parent = screenGui
+
+-- Add corner rounding
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = button
+
+-- Add a subtle stroke/border
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 2
+stroke.Color = Color3.fromRGB(255, 100, 100)
+stroke.Transparency = 0.5
+stroke.Parent = button
+
+-- Add shadow for depth
+local shadow = Instance.new("UIShadow")
+shadow.Size = 8
+shadow.Color = Color3.fromRGB(0, 0, 0)
+shadow.Transparency = 0.5
+shadow.Parent = button
+
+-- Create text label
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(1, 0, 1, 0)
+textLabel.BackgroundTransparency = 1
+textLabel.Text = "Disconnect"
+textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel.TextScaled = true
+textLabel.Font = Enum.Font.GothamBold
+textLabel.TextSize = 20
+textLabel.Parent = button
+
+-- Hover effect (PC only, but harmless on mobile)
+local isHovering = false
+button.MouseEnter:Connect(function()
+    isHovering = true
+    while isHovering do
+        button.BackgroundTransparency = 0.05
+        button.Size = UDim2.new(0, 210, 0, 65)
+        wait(0.1)
+        break
+    end
+end)
+
+button.MouseLeave:Connect(function()
+    isHovering = false
+    button.BackgroundTransparency = 0.15
+    button.Size = UDim2.new(0, 200, 0, 60)
+end)
+
+-- Tap/Click effect
+local function animateClick()
+    button.Size = UDim2.new(0, 190, 0, 55)
+    wait(0.05)
+    button.Size = UDim2.new(0, 200, 0, 60)
+end
+
+-- Disconnect function (works on both mobile and PC)
+local function disconnectToHomepage()
+    animateClick()
+    
+    -- Play a subtle sound (optional - requires a sound in workspace)
+    -- local sound = Instance.new("Sound")
+    -- sound.SoundId = "rbxassetid://9120377573"  -- UI click sound
+    -- sound.Volume = 0.5
+    -- sound.Parent = workspace
+    -- sound:Play()
+    
+    -- Method 1: Kick player to homepage (most reliable)
+    local player = game:GetService("Players").LocalPlayer
+    player:Kick("Disconnected to homepage")
+    
+    -- Alternative method if you don't want the kick message:
+    -- game:GetService("TeleportService"):TeleportToPrivateServer(0, "")
+end
+
+-- Connect the button click/tap
+button.MouseButton1Click:Connect(disconnectToHomepage)
+
+-- Mobile touch support
+button.TouchTap:Connect(disconnectToHomepage)
+
+-- Optional: Add drag functionality
+local dragging = false
+local dragStartPos = nil
+local buttonStartPos = nil
+
+button.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or 
+       input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStartPos = input.Position
+        buttonStartPos = button.Position
+    end
+end)
+
+button.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or 
+                     input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStartPos
+        button.Position = UDim2.new(
+            buttonStartPos.X.Scale, buttonStartPos.X.Offset + delta.X,
+            buttonStartPos.Y.Scale, buttonStartPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+button.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or 
+       input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+print("Modern Disconnect Button loaded! Press the red button to disconnect to homepage.")
